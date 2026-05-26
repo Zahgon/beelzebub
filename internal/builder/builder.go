@@ -1,26 +1,12 @@
 package builder
 
 import (
-	"errors"
-	"fmt"
-	"io"
-	"net/http"
 	"os"
 
-	"github.com/beelzebub-labs/beelzebub/v3/internal/protocols/strategies/MCP"
-	"github.com/beelzebub-labs/beelzebub/v3/internal/protocols/strategies/TELNET"
-
 	"github.com/beelzebub-labs/beelzebub/v3/internal/parser"
-	"github.com/beelzebub-labs/beelzebub/v3/internal/plugins"
-	"github.com/beelzebub-labs/beelzebub/v3/internal/protocols"
-	"github.com/beelzebub-labs/beelzebub/v3/internal/protocols/strategies/HTTP"
-	"github.com/beelzebub-labs/beelzebub/v3/internal/protocols/strategies/SSH"
-	"github.com/beelzebub-labs/beelzebub/v3/internal/protocols/strategies/TCP"
 	"github.com/beelzebub-labs/beelzebub/v3/internal/tracer"
 
-	"github.com/prometheus/client_golang/prometheus/promhttp"
 	amqp "github.com/rabbitmq/amqp091-go"
-	log "github.com/sirupsen/logrus"
 )
 
 const RabbitmqQueueName = "event"
@@ -35,152 +21,35 @@ type Builder struct {
 }
 
 func (b *Builder) setTraceStrategy(traceStrategy tracer.Strategy) {
-	b.traceStrategy = traceStrategy
+	_ = "STUB: not implemented"
+	return
 }
 
 func (b *Builder) buildLogger(configurations parser.Logging) error {
-	output := io.Writer(os.Stdout)
-
-	if configurations.LogsPath != "" {
-		logsFile, err := os.OpenFile(configurations.LogsPath, os.O_APPEND|os.O_CREATE|os.O_RDWR, 0666)
-		if err != nil {
-			return err
-		}
-		output = io.MultiWriter(os.Stdout, logsFile)
-		b.logsFile = logsFile
-	}
-
-	log.SetOutput(output)
-
-	log.SetFormatter(&log.JSONFormatter{
-		DisableTimestamp: configurations.LogDisableTimestamp,
-	})
-	log.SetReportCaller(configurations.DebugReportCaller)
-	if configurations.Debug {
-		log.SetLevel(log.DebugLevel)
-	} else {
-		log.SetLevel(log.InfoLevel)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func (b *Builder) buildRabbitMQ(rabbitMQURI string) error {
-	rabbitMQConnection, err := amqp.Dial(rabbitMQURI)
-	if err != nil {
-		return err
-	}
+func (b *Builder) buildRabbitMQ(rabbitMQURI string) error { _ = "STUB: not implemented"; return nil }
 
-	b.rabbitMQChannel, err = rabbitMQConnection.Channel()
-	if err != nil {
-		return err
-	}
-
-	//creates a queue if it doesn't already exist, or ensures that an existing queue matches the same parameters.
-	if _, err = b.rabbitMQChannel.QueueDeclare(RabbitmqQueueName, false, false, false, false, nil); err != nil {
-		return err
-	}
-
-	b.rabbitMQConnection = rabbitMQConnection
-	return nil
-}
+//creates a queue if it doesn't already exist, or ensures that an existing queue matches the same parameters.
 
 func (b *Builder) Close() error {
+	_ = "STUB: not implemented"
 	// Close log file if it was opened
-	if b.logsFile != nil {
-		if err := b.logsFile.Close(); err != nil {
-			return err
-		}
-	}
-
-	// Close RabbitMQ connections
-	if b.rabbitMQConnection != nil {
-		if err := b.rabbitMQChannel.Close(); err != nil {
-			return err
-		}
-		if err := b.rabbitMQConnection.Close(); err != nil {
-			return err
-		}
-	}
 	return nil
 }
 
-func (b *Builder) Run() error {
-	fmt.Println(
-		`
-██████  ███████ ███████ ██      ███████ ███████ ██████  ██    ██ ██████  
-██   ██ ██      ██      ██         ███  ██      ██   ██ ██    ██ ██   ██ 
-██████  █████   █████   ██        ███   █████   ██████  ██    ██ ██████  
-██   ██ ██      ██      ██       ███    ██      ██   ██ ██    ██ ██   ██ 
-██████  ███████ ███████ ███████ ███████ ███████ ██████   ██████  ██████  
-Deception runtime framework, happy hacking!`)
-	// Init Prometheus openmetrics
-	go func() {
-		if (b.beelzebubCoreConfigurations.Core.Prometheus != parser.Prometheus{}) {
-			http.Handle(b.beelzebubCoreConfigurations.Core.Prometheus.Path, promhttp.Handler())
+// Close RabbitMQ connections
 
-			if err := http.ListenAndServe(b.beelzebubCoreConfigurations.Core.Prometheus.Port, nil); err != nil {
-				log.Fatalf("Error init Prometheus: %s", err.Error())
-			}
-		}
-	}()
+func (b *Builder) Run() error { _ = "STUB: not implemented"; return nil }
 
-	// Init Protocol strategies
-	secureShellStrategy := &SSH.SSHStrategy{}
-	hypertextTransferProtocolStrategy := &HTTP.HTTPStrategy{}
-	transmissionControlProtocolStrategy := &TCP.TCPStrategy{}
-	modelContextProtocolStrategy := &MCP.MCPStrategy{}
-	telnetStrategy := &TELNET.TelnetStrategy{}
+// Init Prometheus openmetrics
 
-	// Init Tracer strategies, and set the trace strategy default HTTP
-	protocolManager := protocols.InitProtocolManager(b.traceStrategy, hypertextTransferProtocolStrategy)
+// Init Protocol strategies
 
-	if b.beelzebubCoreConfigurations.Core.BeelzebubCloud.Enabled {
-		conf := b.beelzebubCoreConfigurations.Core.BeelzebubCloud
+// Init Tracer strategies, and set the trace strategy default HTTP
 
-		beelzebubCloud := plugins.InitBeelzebubCloud(conf.URI, conf.AuthToken, true)
+func (b *Builder) build() *Builder { _ = "STUB: not implemented"; return nil }
 
-		if honeypotsConfiguration, _, err := beelzebubCloud.GetHoneypotsConfigurations(); err != nil {
-			return err
-		} else {
-			if len(honeypotsConfiguration) == 0 {
-				return errors.New("no honeypots configuration found")
-			}
-			b.beelzebubServicesConfiguration = honeypotsConfiguration
-		}
-	}
-
-	for _, beelzebubServiceConfiguration := range b.beelzebubServicesConfiguration {
-		switch beelzebubServiceConfiguration.Protocol {
-		case "http":
-			protocolManager.SetProtocolStrategy(hypertextTransferProtocolStrategy)
-		case "ssh":
-			protocolManager.SetProtocolStrategy(secureShellStrategy)
-		case "tcp":
-			protocolManager.SetProtocolStrategy(transmissionControlProtocolStrategy)
-		case "mcp":
-			protocolManager.SetProtocolStrategy(modelContextProtocolStrategy)
-		case "telnet":
-			protocolManager.SetProtocolStrategy(telnetStrategy)
-		default:
-			log.Fatalf("protocol %s not managed", beelzebubServiceConfiguration.Protocol)
-		}
-
-		if err := protocolManager.InitService(beelzebubServiceConfiguration); err != nil {
-			return fmt.Errorf("error during init protocol: %s, %s", beelzebubServiceConfiguration.Protocol, err.Error())
-		}
-	}
-
-	return nil
-}
-
-func (b *Builder) build() *Builder {
-	return &Builder{
-		beelzebubServicesConfiguration: b.beelzebubServicesConfiguration,
-		traceStrategy:                  b.traceStrategy,
-		beelzebubCoreConfigurations:    b.beelzebubCoreConfigurations,
-	}
-}
-
-func NewBuilder() *Builder {
-	return &Builder{}
-}
+func NewBuilder() *Builder { _ = "STUB: not implemented"; return nil }

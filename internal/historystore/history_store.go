@@ -26,74 +26,26 @@ type HistoryEvent struct {
 }
 
 // NewHistoryStore returns a prepared HistoryStore
-func NewHistoryStore() *HistoryStore {
-	return &HistoryStore{
-		sessions: make(map[string]HistoryEvent),
-		done:     make(chan struct{}),
-	}
-}
+func NewHistoryStore() *HistoryStore { _ = "STUB: not implemented"; return nil }
 
 // HasKey returns true if the supplied key exists in the map.
-func (hs *HistoryStore) HasKey(key string) bool {
-	hs.RLock()
-	defer hs.RUnlock()
-	_, ok := hs.sessions[key]
-	return ok
-}
+func (hs *HistoryStore) HasKey(key string) bool { _ = "STUB: not implemented"; return false }
 
 // Query returns the value stored at the map
-func (hs *HistoryStore) Query(key string) []plugins.Message {
-	hs.RLock()
-	defer hs.RUnlock()
-	return hs.sessions[key].Messages
-}
+func (hs *HistoryStore) Query(key string) []plugins.Message { _ = "STUB: not implemented"; return nil }
 
 // Append will add the slice of Mesages to the entry for the key.
 // If the map has not yet been initalised, then a new map is created.
 func (hs *HistoryStore) Append(key string, message ...plugins.Message) {
-	hs.Lock()
-	defer hs.Unlock()
-	// In the unexpected case that the map has not yet been initalised, create it.
-	if hs.sessions == nil {
-		hs.sessions = make(map[string]HistoryEvent)
-	}
-	e, ok := hs.sessions[key]
-	if !ok {
-		e = HistoryEvent{}
-	}
-	e.LastSeen = time.Now()
-	e.Messages = append(e.Messages, message...)
-	hs.sessions[key] = e
+	_ = "STUB: not implemented"
+	return
 }
+
+// In the unexpected case that the map has not yet been initalised, create it.
 
 // HistoryCleaner starts a background goroutine that periodically removes records
 // from the HistoryStore that are older than MaxHistoryAge. Call Close to stop it.
-func (hs *HistoryStore) HistoryCleaner() {
-	cleanerTicker := time.NewTicker(CleanerInterval)
-	go func() {
-		defer cleanerTicker.Stop()
-		for {
-			select {
-			case <-hs.done:
-				return
-			case <-cleanerTicker.C:
-				hs.Lock()
-				for k, v := range hs.sessions {
-					if time.Since(v.LastSeen) > MaxHistoryAge {
-						delete(hs.sessions, k)
-					}
-				}
-				hs.Unlock()
-			}
-		}
-	}()
-}
+func (hs *HistoryStore) HistoryCleaner() { _ = "STUB: not implemented"; return }
 
 // Close stops the HistoryCleaner goroutine. It is safe to call multiple times.
-func (hs *HistoryStore) Close() {
-	select {
-	case <-hs.done:
-	default:
-		close(hs.done)
-	}
-}
+func (hs *HistoryStore) Close() { _ = "STUB: not implemented"; return }

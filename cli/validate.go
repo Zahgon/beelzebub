@@ -1,10 +1,6 @@
 package cli
 
 import (
-	"fmt"
-	"strings"
-
-	"github.com/beelzebub-labs/beelzebub/v3/internal/parser"
 	"github.com/spf13/cobra"
 )
 
@@ -23,74 +19,16 @@ var knownProtocols = map[string]bool{
 }
 
 func validateConfigurations(_ *cobra.Command, _ []string) error {
+	_ = "STUB: not implemented"
 	// Let log level be controlled by rootLogLevel, don't force ErrorLevel here
 	// unless user didn't specify, but root command handles setting default.
-
-	p := parser.Init(rootConfCore, rootConfServices)
-
-	coreConf, err := p.ReadConfigurationsCore()
-	if err != nil {
-		return fmt.Errorf("core config: %w", err)
-	}
-
-	printSection("Core configuration", rootConfCore)
-	printField("Prometheus", formatOptional(coreConf.Core.Prometheus.Port+coreConf.Core.Prometheus.Path))
-	printField("RabbitMQ", formatBool(coreConf.Core.Tracings.RabbitMQ.Enabled))
-	printField("Beelzebub Cloud", formatBool(coreConf.Core.BeelzebubCloud.Enabled))
-
-	services, err := p.ReadConfigurationsServices()
-	if err != nil {
-		return fmt.Errorf("services config: %w", err)
-	}
-
-	fmt.Println()
-	printSection("Services", fmt.Sprintf("%s (%d found)", rootConfServices, len(services)))
-
-	for i, svc := range services {
-		if !knownProtocols[svc.Protocol] {
-			return fmt.Errorf("service[%d] %q: unknown protocol %q", i+1, svc.Address, svc.Protocol)
-		}
-
-		extras := []string{}
-		if svc.Plugin.LLMProvider != "" {
-			extras = append(extras, fmt.Sprintf("plugin:%s/%s", svc.Plugin.LLMProvider, svc.Plugin.LLMModel))
-		}
-		if svc.Plugin.RateLimitEnabled {
-			extras = append(extras, "rate-limited")
-		}
-		suffix := ""
-		if len(extras) > 0 {
-			suffix = "  [" + strings.Join(extras, ", ") + "]"
-		}
-		desc := svc.Description
-		if desc == "" {
-			desc = svc.ServerName
-		}
-		fmt.Printf("  [%d] %-7s %-22s %s%s\n", i+1, svc.Protocol, svc.Address, desc, suffix)
-	}
-
-	fmt.Println("\nAll configurations are valid.")
 	return nil
 }
 
-func printSection(title, detail string) {
-	fmt.Printf("%s: %s\n", title, detail)
-}
+func printSection(title, detail string) { _ = "STUB: not implemented"; return }
 
-func printField(name, value string) {
-	fmt.Printf("  %-18s %s\n", name+":", value)
-}
+func printField(name, value string) { _ = "STUB: not implemented"; return }
 
-func formatBool(v bool) string {
-	if v {
-		return "enabled"
-	}
-	return "disabled"
-}
+func formatBool(v bool) string { _ = "STUB: not implemented"; return "" }
 
-func formatOptional(s string) string {
-	if s == "" {
-		return "(not set)"
-	}
-	return s
-}
+func formatOptional(s string) string { _ = "STUB: not implemented"; return "" }

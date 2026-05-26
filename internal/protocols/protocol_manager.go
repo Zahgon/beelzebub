@@ -18,17 +18,18 @@ type ProtocolManager struct {
 
 // InitProtocolManager is the method that initializes the protocol manager, receving the concrete tracer and the concrete service
 func InitProtocolManager(tracerStrategy tracer.Strategy, serviceStrategy ServiceStrategy) *ProtocolManager {
-	return &ProtocolManager{
-		tracer:   tracer.GetInstance(tracerStrategy),
-		strategy: serviceStrategy,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (pm *ProtocolManager) SetProtocolStrategy(strategy ServiceStrategy) {
-	pm.strategy = strategy
+	_ = "STUB: not implemented"
+	return
+
+	// InitService is the method that initializes the honeypot
 }
 
-// InitService is the method that initializes the honeypot
 func (pm *ProtocolManager) InitService(beelzebubServiceConfiguration parser.BeelzebubServiceConfiguration) error {
-	return pm.strategy.Init(beelzebubServiceConfiguration, pm.tracer)
+	_ = "STUB: not implemented"
+	return nil
 }

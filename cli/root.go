@@ -36,9 +36,7 @@ var rootCmd = &cobra.Command{
 }
 
 // Execute is the entrypoint called by main.
-func Execute() error {
-	return rootCmd.Execute()
-}
+func Execute() error { _ = "STUB: not implemented"; return nil }
 
 func init() {
 	rootCmd.PersistentFlags().StringVarP(&rootConfCore, "conf-core", "c", "./configurations/beelzebub.yaml", "Path to core configuration file")

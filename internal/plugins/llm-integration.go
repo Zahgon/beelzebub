@@ -1,19 +1,12 @@
 package plugins
 
 import (
-	"encoding/json"
 	"errors"
-	"fmt"
 	"sync"
-
-	"os"
-	"regexp"
-	"strings"
 
 	"github.com/beelzebub-labs/beelzebub/v3/internal/parser"
 	"github.com/beelzebub-labs/beelzebub/v3/internal/tracer"
 	"github.com/go-resty/resty/v2"
-	log "github.com/sirupsen/logrus"
 	"golang.org/x/time/rate"
 )
 
@@ -90,9 +83,7 @@ const (
 	ASSISTANT
 )
 
-func (role Role) String() string {
-	return [...]string{"system", "user", "assistant"}[role]
-}
+func (role Role) String() string { _ = "STUB: not implemented"; return "" }
 
 type LLMProvider int
 
@@ -102,14 +93,8 @@ const (
 )
 
 func FromStringToLLMProvider(llmProvider string) (LLMProvider, error) {
-	switch strings.ToLower(llmProvider) {
-	case "ollama":
-		return Ollama, nil
-	case "openai":
-		return OpenAI, nil
-	default:
-		return -1, fmt.Errorf("provider %s not found, valid providers: ollama, openai", llmProvider)
-	}
+	_ = "STUB: not implemented"
+	return *new(LLMProvider), nil
 }
 
 func BuildHoneypot(
@@ -118,365 +103,74 @@ func BuildHoneypot(
 	llmProvider LLMProvider,
 	servConf parser.BeelzebubServiceConfiguration,
 ) *LLMHoneypot {
-	return &LLMHoneypot{
-		Histories:               histories,
-		OpenAIKey:               servConf.Plugin.OpenAISecretKey,
-		Protocol:                protocol,
-		Host:                    servConf.Plugin.Host,
-		Model:                   servConf.Plugin.LLMModel,
-		Provider:                llmProvider,
-		CustomPrompt:            servConf.Plugin.Prompt,
-		InputValidationEnabled:  servConf.Plugin.InputValidationEnabled,
-		InputValidationPrompt:   servConf.Plugin.InputValidationPrompt,
-		OutputValidationEnabled: servConf.Plugin.OutputValidationEnabled,
-		OutputValidationPrompt:  servConf.Plugin.OutputValidationPrompt,
-		RateLimitEnabled:        servConf.Plugin.RateLimitEnabled,
-		RateLimitRequests:       servConf.Plugin.RateLimitRequests,
-		RateLimitWindowSeconds:  servConf.Plugin.RateLimitWindowSeconds,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func InitLLMHoneypot(config LLMHoneypot) *LLMHoneypot {
+	_ = "STUB: not implemented"
 	// Inject the dependencies
-	config.client = resty.New()
-
-	if os.Getenv("OPEN_AI_SECRET_KEY") != "" {
-		config.OpenAIKey = os.Getenv("OPEN_AI_SECRET_KEY")
-	}
-
-	return &config
+	return nil
 }
 
 func (llmHoneypot *LLMHoneypot) buildPrompt(command string) ([]Message, error) {
-	var messages []Message
-	var prompt string
-
-	switch llmHoneypot.Protocol {
-	case tracer.SSH, tracer.TELNET:
-		prompt = systemPromptVirtualizeLinuxTerminal
-		if llmHoneypot.CustomPrompt != "" {
-			prompt = llmHoneypot.CustomPrompt
-		}
-		messages = append(messages, Message{
-			Role:    SYSTEM.String(),
-			Content: prompt,
-		})
-		messages = append(messages, Message{
-			Role:    USER.String(),
-			Content: "pwd",
-		})
-		messages = append(messages, Message{
-			Role:    ASSISTANT.String(),
-			Content: "/home/user",
-		})
-		for _, history := range llmHoneypot.Histories {
-			messages = append(messages, history)
-		}
-	case tracer.HTTP:
-		prompt = systemPromptVirtualizeHTTPServer
-		if llmHoneypot.CustomPrompt != "" {
-			prompt = llmHoneypot.CustomPrompt
-		}
-		messages = append(messages, Message{
-			Role:    SYSTEM.String(),
-			Content: prompt,
-		})
-		messages = append(messages, Message{
-			Role:    USER.String(),
-			Content: "GET /index.html",
-		})
-		messages = append(messages, Message{
-			Role:    ASSISTANT.String(),
-			Content: "<html><body>Hello, World!</body></html>",
-		})
-	default:
-		return nil, errors.New("no prompt for protocol selected")
-	}
-	messages = append(messages, Message{
-		Role:    USER.String(),
-		Content: command,
-	})
-
-	return messages, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (llmHoneypot *LLMHoneypot) buildInputValidationPrompt(command string) ([]Message, error) {
-	var prompt string
-	var messages []Message
-
-	prompt = llmHoneypot.InputValidationPrompt
-
-	if prompt == "" {
-		switch llmHoneypot.Protocol {
-		case tracer.SSH, tracer.TELNET:
-			prompt = inputValidationPromptSSH
-		case tracer.HTTP:
-			prompt = inputValidationPromptHTTP
-		default:
-			return nil, errors.New("no prompt for protocol selected")
-		}
-	}
-
-	messages = append(messages, Message{
-		Role:    SYSTEM.String(),
-		Content: prompt,
-	})
-	messages = append(messages, Message{
-		Role:    USER.String(),
-		Content: command,
-	})
-
-	return messages, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (llmHoneypot *LLMHoneypot) buildOutputValidationPrompt(command string) ([]Message, error) {
-	var prompt string
-	var messages []Message
-
-	prompt = llmHoneypot.OutputValidationPrompt
-
-	if prompt == "" {
-		switch llmHoneypot.Protocol {
-		case tracer.SSH, tracer.TELNET:
-			prompt = outputValidationPromptSSH
-		case tracer.HTTP:
-			prompt = outputValidationPromptHTTP
-		default:
-			return nil, errors.New("no prompt for protocol selected")
-		}
-	}
-
-	messages = append(messages, Message{
-		Role:    SYSTEM.String(),
-		Content: prompt,
-	})
-	messages = append(messages, Message{
-		Role:    ASSISTANT.String(),
-		Content: command,
-	})
-
-	return messages, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (llmHoneypot *LLMHoneypot) openAICaller(messages []Message) (string, error) {
-	var err error
-
-	requestJSON, err := json.Marshal(Request{
-		Model:    llmHoneypot.Model,
-		Messages: messages,
-		Stream:   false,
-	})
-	if err != nil {
-		return "", err
-	}
-
-	if llmHoneypot.OpenAIKey == "" {
-		return "", errors.New("openAIKey is empty")
-	}
-
-	if llmHoneypot.Host == "" {
-		llmHoneypot.Host = openAIEndpoint
-	}
-
-	log.Debug(string(requestJSON))
-	response, err := llmHoneypot.client.R().
-		SetHeader("Content-Type", "application/json").
-		SetBody(requestJSON).
-		SetAuthToken(llmHoneypot.OpenAIKey).
-		SetResult(&Response{}).
-		Post(llmHoneypot.Host)
-
-	if err != nil {
-		return "", err
-	}
-	log.Debug(response)
-
-	if len(response.Result().(*Response).Choices) == 0 {
-		return "", errors.New("no choices")
-	}
-
-	return removeQuotes(response.Result().(*Response).Choices[0].Message.Content), nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 func (llmHoneypot *LLMHoneypot) ollamaCaller(messages []Message) (string, error) {
-	var err error
-
-	requestJSON, err := json.Marshal(Request{
-		Model:    llmHoneypot.Model,
-		Messages: messages,
-		Stream:   false,
-	})
-	if err != nil {
-		return "", err
-	}
-
-	if llmHoneypot.Host == "" {
-		llmHoneypot.Host = ollamaEndpoint
-	}
-
-	log.Debug(string(requestJSON))
-	response, err := llmHoneypot.client.R().
-		SetHeader("Content-Type", "application/json").
-		SetBody(requestJSON).
-		SetResult(&Response{}).
-		Post(llmHoneypot.Host)
-
-	if err != nil {
-		return "", err
-	}
-	log.Debug(response)
-
-	return removeQuotes(response.Result().(*Response).Message.Content), nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // getRateLimiter returns a rate limiter for the given client IP and if it doesn't exist,
 // it creates a new one based on the honeypot configuration. It uses a double-checked locking pattern to minimize lock contention.
 func (llmHoneypot *LLMHoneypot) getRateLimiter(clientIP string) *rate.Limiter {
-	globalRateLimiterMutex.RLock()
-	limiter, exists := globalRateLimiters[clientIP]
-	globalRateLimiterMutex.RUnlock()
-
-	if exists {
-		return limiter
-	}
-
-	globalRateLimiterMutex.Lock()
-	defer globalRateLimiterMutex.Unlock()
-
-	if limiter, exists = globalRateLimiters[clientIP]; !exists {
-		limit := rate.Limit(float64(llmHoneypot.RateLimitRequests) / float64(llmHoneypot.RateLimitWindowSeconds))
-		limiter = rate.NewLimiter(limit, llmHoneypot.RateLimitRequests)
-		globalRateLimiters[clientIP] = limiter
-	}
-
-	return limiter
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // checkRateLimit verifies if the client IP is within rate limits.
 // Returns an error if the rate limit is exceeded.
 func (llmHoneypot *LLMHoneypot) checkRateLimit(clientIP string) error {
-	if !llmHoneypot.RateLimitEnabled {
-		return nil
-	}
-
-	if llmHoneypot.RateLimitRequests <= 0 || llmHoneypot.RateLimitWindowSeconds <= 0 {
-		log.WithFields(log.Fields{
-			"rateLimitRequests":      llmHoneypot.RateLimitRequests,
-			"rateLimitWindowSeconds": llmHoneypot.RateLimitWindowSeconds,
-		}).Warn("Invalid rate limiting config; disabling rate limit for this request")
-		return nil
-	}
-
-	if clientIP == "" {
-		clientIP = "unknown"
-	}
-
-	limiter := llmHoneypot.getRateLimiter(clientIP)
-	isAllowed := limiter.Allow()
-
-	if !isAllowed {
-		return fmt.Errorf("rate limit exceeded for IP %s", clientIP)
-	}
-
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // ExecuteModel calls the LLM provider to execute the model with guardrails and rate limiting as configured
 func (llmHoneypot *LLMHoneypot) ExecuteModel(command string, clientIP string) (string, error) {
-	if err := llmHoneypot.checkRateLimit(clientIP); err != nil {
-		log.WithFields(log.Fields{
-			"client_ip": clientIP,
-			"command":   command,
-		}).Warn("Rate limit exceeded")
-		return "System busy, please try again later", ErrRateLimited
-	}
-
-	var err error
-	var response string
-	var prompt []Message
-
-	if llmHoneypot.InputValidationEnabled {
-		err = llmHoneypot.isInputValid(command)
-		if err != nil {
-			return "", err
-		}
-	}
-
-	prompt, err = llmHoneypot.buildPrompt(command)
-	if err != nil {
-		return "", err
-	}
-
-	response, err = llmHoneypot.executeModel(prompt)
-	if err != nil {
-		return "", err
-	}
-
-	if llmHoneypot.OutputValidationEnabled {
-		err = llmHoneypot.isOutputValid(response)
-
-		if err != nil {
-			return "", err
-		}
-	}
-
-	return response, err
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 func (llmHoneypot *LLMHoneypot) isInputValid(command string) error {
-	var err error
-	var prompt []Message
-
-	prompt, err = llmHoneypot.buildInputValidationPrompt(command)
-	if err != nil {
-		return err
-	}
-	validationResult, err := llmHoneypot.executeModel(prompt)
-	if err != nil {
-		return err
-	}
-
-	normalized := strings.TrimSpace(strings.ToLower(validationResult))
-	if normalized == `malicious` {
-		return errors.New("guardrail detected malicious input")
-	}
-
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (llmHoneypot *LLMHoneypot) executeModel(prompt []Message) (string, error) {
-	switch llmHoneypot.Provider {
-	case Ollama:
-		return llmHoneypot.ollamaCaller(prompt)
-	case OpenAI:
-		return llmHoneypot.openAICaller(prompt)
-	default:
-		return "", fmt.Errorf("provider %d not found, valid providers: ollama, openai", llmHoneypot.Provider)
-	}
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 func (llmHoneypot *LLMHoneypot) isOutputValid(response string) error {
-	var err error
-	var prompt []Message
-
-	prompt, err = llmHoneypot.buildOutputValidationPrompt(response)
-	if err != nil {
-		return err
-	}
-	validationResult, err := llmHoneypot.executeModel(prompt)
-	if err != nil {
-		return err
-	}
-
-	normalized := strings.TrimSpace(strings.ToLower(validationResult))
-	if normalized == `malicious` {
-		return errors.New("guardrail detected malicious output")
-	}
-
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func removeQuotes(content string) string {
-	regex := regexp.MustCompile("(```( *)?([a-z]*)?(\\n)?)")
-	return regex.ReplaceAllString(content, "")
-}
+func removeQuotes(content string) string { _ = "STUB: not implemented"; return "" }
